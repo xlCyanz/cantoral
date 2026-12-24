@@ -2,6 +2,7 @@ import type { Singer } from "../lib/types";
 import { backend } from "../lib/backend";
 import type { Contexto, Get, Set } from "./contexto";
 import { pistasPorId } from "./selectores";
+import type { CantoralState } from "./tipos";
 
 // Parte del store (#134). Ver src/store/index.ts.
 // Los cantantes de la iglesia: quiénes son y quiénes se saben cada canción.
@@ -19,10 +20,29 @@ export interface SingersSlice {
   deleteSinger: (id: string) => void;
   /** Marcar o desmarcar que un cantante se sabe la pista del panel. */
   toggleSingerOnTrack: (nombre: string) => void;
-  /** Guardar quiénes se saben la pista del aviso post-canción. */
+  /**
+   * Guardar quiénes se saben la pista del aviso post-canción. Solo cambia a
+   * los que el aviso enseñaba: quien se la sabe pero hoy no canta sigue apuntado.
+   */
   saveSingersForTrack: (nombres: string[]) => void;
   closeSingerCheck: () => void;
   setAskSingersAtEnd: (v: boolean) => void;
+}
+
+/**
+ * Por quiénes pregunta el aviso al acabarse la pista `id`; vacío, no se pregunta.
+ *
+ * Con «Hoy cantan» puesto, por los de hoy. Sin él, por todos los registrados,
+ * pero solo si la canción no tiene a nadie apuntado: lo que falta es
+ * apuntarla, y preguntar por la misma cada vez que suena es estorbar. Antes
+ * hacía falta el filtro, y el filtro solo enseña canciones ya apuntadas, así
+ * que el aviso no salía nunca donde servía.
+ */
+export function singersToAsk(s: CantoralState, id: string): readonly string[] {
+  if (!s.askSingersAtEnd) return [];
+  if (s.singingToday.length > 0) return s.singingToday;
+  const t = pistasPorId(s.tracks).get(id);
+  return t && t.singers.length === 0 ? s.singers.map((c) => c.nombre) : [];
 }
 
 export function createSingers(set: Set, get: Get, ctx: Contexto): SingersSlice {
@@ -112,12 +132,16 @@ export function createSingers(set: Set, get: Get, ctx: Contexto): SingersSlice {
         set({ singerCheckTrack: null });
         return;
       }
+      // Por los que no se preguntó no se contestó nada: se quedan como estaban.
+      const hoy = get().singingToday;
+      const aparte = hoy.length > 0 ? t.singers.filter((n) => !hoy.includes(n)) : [];
+      const quedan = [...aparte, ...nombres];
       set((st) => ({
-        tracks: st.tracks.map((x) => (x.id === id ? { ...x, singers: nombres } : x)),
+        tracks: st.tracks.map((x) => (x.id === id ? { ...x, singers: quedan } : x)),
         singerCheckTrack: null,
       }));
       backend()
-        .setTrackSingers(id, idsDe(nombres))
+        .setTrackSingers(id, idsDe(quedan))
         .then((snap) => applySnapshot(snap))
         .catch((err) => {
           console.error("set_track_singers failed", err);

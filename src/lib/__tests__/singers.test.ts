@@ -145,6 +145,7 @@ describe("el aviso al terminar una canción", () => {
       singingToday: ["Ana"],
       playerId: "a",
       queue: ["a", "b"],
+      queueOrigen: "culto",
       repeat: "no",
       playing: true,
     });
@@ -156,28 +157,54 @@ describe("el aviso al terminar una canción", () => {
     expect(useStore.getState().playerId).toBe("b");
   });
 
-  it("sin cantantes elegidos no se abre", async () => {
-    useStore.setState({ tracks: structuredClone(TODAS), singingToday: [], playerId: "a", queue: ["a", "b"], repeat: "no", playing: true });
+  it("sin «Hoy cantan», pregunta por una canción sin nadie apuntado", () => {
+    useStore.setState({ tracks: structuredClone(TODAS), singingToday: [], playerId: "d", queue: ["d", "a"], queueOrigen: "culto", repeat: "no", playing: true });
+    useStore.getState().advance();
+    expect(useStore.getState().singerCheckTrack).toBe("d");
+  });
+
+  it("sin cantantes registrados no se abre", () => {
+    useStore.setState({ tracks: structuredClone(TODAS), singers: [], singingToday: [], playerId: "d", queue: ["d"], repeat: "no", playing: true });
+    useStore.getState().advance();
+    expect(useStore.getState().singerCheckTrack).toBeNull();
+  });
+
+  it("guardar no borra a quien se la sabe y hoy no canta", async () => {
+    useStore.setState({ tracks: structuredClone(TODAS), singerCheckTrack: "b", singingToday: ["Ana"] });
+    useStore.getState().saveSingersForTrack(["Ana"]);
+    expect([...useStore.getState().tracks.find((t) => t.id === "b")!.singers].sort()).toEqual(["Ana", "José"]);
+  });
+
+  it("sin «Hoy cantan», no vuelve a preguntar por una que ya tiene a alguien", async () => {
+    useStore.setState({ tracks: structuredClone(TODAS), singingToday: [], playerId: "a", queue: ["a", "b"], queueOrigen: "culto", repeat: "no", playing: true });
     useStore.getState().advance();
     expect(useStore.getState().singerCheckTrack).toBeNull();
   });
 
   it("en proyección también se abre: el aviso vive en la ventana de control", async () => {
-    useStore.setState({ tracks: structuredClone(TODAS), singingToday: ["Ana"], playerId: "a", queue: ["a", "b"], repeat: "no", playing: true, proyectando: true });
+    useStore.setState({ tracks: structuredClone(TODAS), singingToday: ["Ana"], playerId: "a", queue: ["a", "b"], queueOrigen: "culto", repeat: "no", playing: true, proyectando: true });
     useStore.getState().advance();
     expect(useStore.getState().singerCheckTrack).toBe("a");
     // y la cola sigue, en ambos casos
     expect(useStore.getState().playerId).toBe("b");
   });
 
+  it("con una canción suelta de la biblioteca también se abre, aunque no siga ninguna", () => {
+    useStore.setState({ tracks: structuredClone(TODAS), singingToday: ["Ana"], playerId: "a", queue: ["a", "b"], queueOrigen: "biblioteca", repeat: "no", playing: true });
+    useStore.getState().advance();
+    expect(useStore.getState().singerCheckTrack).toBe("a");
+    expect(useStore.getState().playerId).toBe("a");
+    expect(useStore.getState().playing).toBe(false);
+  });
+
   it("desactivado no se abre", async () => {
-    useStore.setState({ tracks: structuredClone(TODAS), singingToday: ["Ana"], playerId: "a", queue: ["a", "b"], repeat: "no", playing: true, askSingersAtEnd: false });
+    useStore.setState({ tracks: structuredClone(TODAS), singingToday: ["Ana"], playerId: "a", queue: ["a", "b"], queueOrigen: "culto", repeat: "no", playing: true, askSingersAtEnd: false });
     useStore.getState().advance();
     expect(useStore.getState().singerCheckTrack).toBeNull();
   });
 
   it("con «Repetir la canción» no se abre", async () => {
-    useStore.setState({ tracks: structuredClone(TODAS), singingToday: ["Ana"], playerId: "a", queue: ["a", "b"], repeat: "una", playing: true });
+    useStore.setState({ tracks: structuredClone(TODAS), singingToday: ["Ana"], playerId: "a", queue: ["a", "b"], queueOrigen: "culto", repeat: "una", playing: true });
     useStore.getState().advance();
     expect(useStore.getState().singerCheckTrack).toBeNull();
     expect(useStore.getState().posSec).toBe(0);

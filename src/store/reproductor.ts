@@ -1,6 +1,7 @@
 import { backend } from "../lib/backend";
 import type { Contexto, Get, Set } from "./contexto";
 import { cur, queueForView, playQueue } from "./selectores";
+import { singersToAsk } from "./singers";
 import type { CantoralState } from "./tipos";
 import { rutaProyectable } from "../lib/proyeccion";
 import { anterior, siguiente, siguienteModo, type ModoRepetir } from "../lib/cola";
@@ -46,7 +47,10 @@ export interface ReproductorSlice {
 
   play: (id: string, queue?: string[]) => void;
   togglePlay: () => void;
-  /** Al acabarse una pista: la misma con «Repetir la canción»; si no, la siguiente. */
+  /**
+   * Al acabarse una pista: la misma con «Repetir la canción»; la siguiente si
+   * suena una lista; y si se eligió suelta en la biblioteca, se para.
+   */
   advance: () => void;
   /** Poner el transporte en una pista, abriendo lo que haga falta para verla. */
   irAPista: (id: string) => void;
@@ -133,12 +137,25 @@ export function crearReproductor(set: Set, get: Get, ctx: Contexto): Reproductor
         set({ posSec: 0, playing: true });
         return;
       }
-      // Si hay cantantes elegidos, se pregunta al terminar quién se la sabe.
+      // Al terminar se pregunta quién se la sabe (ver `singersToAsk`).
       // Proyectando se sigue preguntando: el aviso vive en la ventana de
       // control y la de salida ni se entera — la de salida solo enseña lo que
       // el reproductor le manda.
-      if (s.askSingersAtEnd && s.singingToday.length > 0 && s.playerId) {
+      if (s.playerId && singersToAsk(s, s.playerId).length > 0) {
         set({ singerCheckTrack: s.playerId });
+      }
+      // Una canción elegida suelta en la biblioteca es esa canción: al acabarse
+      // se para. Lo que viene detrás en la tabla no lo pidió nadie. Solo sigue
+      // sola una lista, guardada o temporal; el botón de «Siguiente» sigue
+      // yendo a la de al lado, porque ahí sí se está pidiendo.
+      if (s.queueOrigen === "biblioteca") {
+        // Un video suelto suelta el proyector, que se queda abierto y en
+        // negro: si no, su último fotograma seguiría ahí delante de todos.
+        // Darle al play otra vez lo vuelve a sacar.
+        const enSalida = !!s.proyeccionPista && s.proyeccionPista === s.playerId;
+        set({ playing: false, posSec: 0, sonadas: [], ...(enSalida ? { proyeccionPista: null } : {}) });
+        if (enSalida) get().proyectar({ vista: { modo: "negro" } });
+        return;
       }
       get().next();
     },

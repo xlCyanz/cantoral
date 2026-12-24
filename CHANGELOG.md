@@ -9,6 +9,24 @@ Secciones posibles: `Añadido`, `Cambiado`, `Obsoleto`, `Eliminado`, `Corregido`
 
 ## [Sin publicar]
 
+### Cambiado
+
+- **Una canción elegida suelta en la biblioteca se para al acabarse**, en vez
+  de seguir sola con la de al lado. Las listas de canciones y la lista
+  temporal siguen pasando de una a otra. Si es un video, el proyector se queda
+  en negro. «Siguiente» y «Repetir la canción» funcionan igual que antes.
+- **El aviso «¿Quién se la sabe?» sale sin tener que elegir «Hoy cantan».** Al
+  acabarse una canción que no tiene a nadie apuntado, pregunta por todos los
+  cantantes registrados. Se enciende y se apaga también en Configuración →
+  Cantantes, y se marcan varios de una vez antes de «Guardar».
+
+### Corregido
+
+- **La prueba de audio y video fallaba en todos los formatos** en la app
+  instalada, también con MP3: su política de seguridad bloqueaba las muestras.
+- Contestar al aviso de cantantes borraba de la canción a quienes se la sabían
+  pero no cantaban ese día.
+
 ## [0.9.0] - 2026-11-25
 
 **Lo que suena, armado sobre la marcha.** La lista temporal deja ir soltando

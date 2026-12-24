@@ -198,3 +198,17 @@ describe("el resultado, en el store", () => {
     expect(useStore.getState().pruebaDeFormatos.estado).toBe("hecha");
   });
 });
+
+// Las muestras se abren como `blob:`. La app instalada lo bloqueaba con su
+// propia política —en desarrollo no se aplica— y en la 0.9.0 fallaban todas.
+describe("la política de seguridad de la app", () => {
+  it("deja abrir las muestras, también instalada", () => {
+    const conf = Object.values(
+      import.meta.glob<string>("../../../src-tauri/tauri.conf.json", { eager: true, query: "?raw", import: "default" }),
+    )[0];
+    const { csp, devCsp } = JSON.parse(conf).app.security as Record<string, string>;
+    for (const politica of [csp, devCsp]) {
+      expect(politica.split(";").find((d) => d.trim().startsWith("media-src"))).toContain(" blob:");
+    }
+  });
+});
