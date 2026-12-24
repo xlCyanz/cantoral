@@ -25,6 +25,8 @@ canción elegida suelta en la biblioteca se para al terminar.
   acabarse una canción que no tiene a nadie apuntado, pregunta por todos los
   cantantes registrados. Se enciende y se apaga también en Configuración →
   Cantantes, y se marcan varios de una vez antes de «Guardar».
+- Dependencias al día, entre ellas Tauri 2.13, el motor de la ventana de la
+  app.
 
 ### Corregido
 
