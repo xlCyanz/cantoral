@@ -425,6 +425,8 @@ function SingerManagement() {
   const add = useStore((s) => s.addSinger);
   const rename = useStore((s) => s.renameSinger);
   const remove = useStore((s) => s.deleteSinger);
+  const preguntar = useStore((s) => s.askSingersAtEnd);
+  const setPreguntar = useStore((s) => s.setAskSingersAtEnd);
   const [nuevo, setNuevo] = useState("");
   const [editando, setEditando] = useState<{ id: string; nombre: string } | null>(null);
 
@@ -477,6 +479,26 @@ function SingerManagement() {
           Todavía no hay cantantes registrados. Añade a quienes cantan en la iglesia para poder
           filtrar por ellos y apuntar quién se sabe cada canción.
         </p>
+      )}
+
+      {/* Aquí también, y no solo en el propio aviso: apagado allí, no volvía a
+          salir y no quedaba dónde encenderlo. */}
+      {singers.length > 0 && (
+        <label style={{ display: "flex", alignItems: "flex-start", gap: 9, padding: "9px 0", borderTop: "1px solid var(--border)", cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={preguntar}
+            onChange={(e) => setPreguntar(e.target.checked)}
+            aria-describedby="preguntar-cantantes-ayuda"
+            style={{ width: 15, height: 15, margin: "1px 0 0", flex: "0 0 auto", accentColor: "var(--primary)" }}
+          />
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 600 }}>Preguntar al terminar una canción quién se la sabe</div>
+            <div id="preguntar-cantantes-ayuda" style={{ fontSize: 11, color: "var(--text-3)", marginTop: 1 }}>
+              Pregunta por las canciones que no tienen a nadie apuntado. Con «Hoy cantan» puesto, por los de hoy.
+            </div>
+          </div>
+        </label>
       )}
 
       {singers.map((c) => (

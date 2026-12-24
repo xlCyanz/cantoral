@@ -9,6 +9,35 @@ Secciones posibles: `Añadido`, `Cambiado`, `Obsoleto`, `Eliminado`, `Corregido`
 
 ## [Sin publicar]
 
+## [0.9.1] - 2026-12-23
+
+**Arreglos de la 0.9.0.** La prueba de audio y video ya funciona en la app
+instalada, el aviso de quién se sabe la canción sale cuando hace falta, y una
+canción elegida suelta en la biblioteca se para al terminar.
+
+### Cambiado
+
+- **Una canción elegida suelta en la biblioteca se para al acabarse**, en vez
+  de seguir sola con la de al lado. Las listas de canciones y la lista
+  temporal siguen pasando de una a otra. Si es un video, el proyector se queda
+  en negro. «Siguiente» y «Repetir la canción» funcionan igual que antes.
+- **El aviso «¿Quién se la sabe?» sale sin tener que elegir «Hoy cantan».** Al
+  acabarse una canción que no tiene a nadie apuntado, pregunta por todos los
+  cantantes registrados. Se enciende y se apaga también en Configuración →
+  Cantantes, y se marcan varios de una vez antes de «Guardar».
+
+### Corregido
+
+- **La prueba de audio y video fallaba en todos los formatos** en la app
+  instalada, también con MP3: su política de seguridad bloqueaba las muestras.
+- Contestar al aviso de cantantes borraba de la canción a quienes se la sabían
+  pero no cantaban ese día.
+
+### Seguridad
+
+- `serde_json` actualizado por tres avisos de seguridad (RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650 y RUSTSEC-2026-0659).
+
 ## [0.9.0] - 2026-11-25
 
 **Lo que suena, armado sobre la marcha.** La lista temporal deja ir soltando
@@ -1449,7 +1478,8 @@ Primera versión. Todavía sin etiquetar ni publicar.
 - **Pipeline de compilación** en matriz macOS + Windows, con firma opcional y
   publicación del GitHub Release.
 
-[Sin publicar]: https://github.com/xlCyanz/cantoral/compare/v0.9.0...HEAD
+[Sin publicar]: https://github.com/xlCyanz/cantoral/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/xlCyanz/cantoral/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/xlCyanz/cantoral/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/xlCyanz/cantoral/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/xlCyanz/cantoral/compare/v0.6.0...v0.7.0

@@ -305,6 +305,7 @@ describe("un video en el proyector, desde la barra", () => {
 
   it("al terminar pasa a lo siguiente; si es un audio, la salida queda en negro y abierta", async () => {
     await proyectandoVideo();
+    useStore.setState({ queueOrigen: "culto" });
 
     contestar?.({ src: "/m/v.mp4", pos: 180, dur: 180, fin: true });
 
@@ -316,6 +317,23 @@ describe("un video en el proyector, desde la barra", () => {
     // escritorio por el proyector.
     expect(closeProjectionCmd).not.toHaveBeenCalled();
     expect(s.proyectando).toBe(true);
+  });
+
+  it("un video suelto de la biblioteca se para al terminar, con la salida en negro, y el play lo vuelve a sacar", async () => {
+    await proyectandoVideo();
+    useStore.setState({ queueOrigen: "biblioteca" });
+
+    contestar?.({ src: "/m/v.mp4", pos: 180, dur: 180, fin: true });
+
+    expect(useStore.getState()).toMatchObject({ playerId: "v", playing: false, posSec: 0, proyeccionPista: null, proyectando: true });
+    expect(ultimo()).toEqual({ vista: { modo: "negro" } });
+    expect(closeProjectionCmd).not.toHaveBeenCalled();
+
+    useStore.getState().togglePlay();
+    await esperar();
+    expect(useStore.getState().proyeccionPista).toBe("v");
+    expect(ultimo()).toEqual({ vista: expect.objectContaining({ src: "/m/v.mp4", reproduciendo: true }) });
+    expect(openProjectionCmd).toHaveBeenCalledTimes(1);
   });
 
   it("y si lo siguiente es otro video, lo pone en la misma salida", async () => {
@@ -418,6 +436,7 @@ describe("la cola avanza y la barra sigue mandando", () => {
   it("al terminar el último video de la cola, con «Repetir la lista» vuelve al primero", async () => {
     useStore.setState({ repeat: "lista" });
     useStore.getState().play("w", ["v", "w"]);
+    useStore.setState({ queueOrigen: "culto" });
     await esperar();
 
     contestar?.({ src: "/m/w.mp4", pos: 60, dur: 60, fin: true });

@@ -74,7 +74,7 @@ describe("el reproductor", () => {
   beforeEach(() => useStore.setState(inicial, true));
 
   it("al acabarse la última, se para en vez de volver a empezar", () => {
-    useStore.setState({ playerId: "b", playing: true, queue: ["a", "b"], repeat: "no", shuffle: false });
+    useStore.setState({ playerId: "b", playing: true, queue: ["a", "b"], queueOrigen: "culto", repeat: "no", shuffle: false });
     useStore.getState().advance();
 
     expect(useStore.getState().playerId).toBe("b");

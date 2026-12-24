@@ -252,3 +252,51 @@ describe("el video y el panel que lo muestra (#125)", () => {
     expect(s.selId).toBe("v");
   });
 });
+
+describe("al acabarse una canción", () => {
+  const OTRA = pista("b");
+  beforeEach(() => useStore.setState({ tracks: [CANCION, OTRA], plOrder: { p1: ["a", "b"] }, repeat: "no", shuffle: false, singingToday: [] }));
+
+  it("elegida suelta en la biblioteca, se para y no sigue con la de al lado", () => {
+    useStore.getState().play("a");
+    useStore.getState().advance();
+    expect(useStore.getState()).toMatchObject({ playerId: "a", playing: false, posSec: 0 });
+  });
+
+  it("tampoco sigue en aleatorio ni con «Repetir la lista»: no hay lista", () => {
+    useStore.setState({ shuffle: true, repeat: "lista" });
+    useStore.getState().play("a");
+    useStore.getState().advance();
+    expect(useStore.getState()).toMatchObject({ playerId: "a", playing: false });
+  });
+
+  it("con «Repetir la canción» se repite", () => {
+    useStore.setState({ repeat: "una" });
+    useStore.getState().play("a");
+    useStore.getState().advance();
+    expect(useStore.getState()).toMatchObject({ playerId: "a", playing: true });
+  });
+
+  it("el botón de siguiente sí pasa a la de al lado, y esa también se para al acabar", () => {
+    useStore.getState().play("a");
+    useStore.getState().next();
+    expect(useStore.getState()).toMatchObject({ playerId: "b", playing: true });
+    useStore.getState().prev();
+    useStore.getState().advance();
+    expect(useStore.getState()).toMatchObject({ playerId: "a", playing: false });
+  });
+
+  it("desde una lista, guardada o temporal, sigue con la siguiente", () => {
+    useStore.setState({ view: "lista" });
+    useStore.getState().play("a");
+    // Mirar otra vista mientras suena no cambia de dónde salió la cola.
+    useStore.setState({ view: "biblioteca" });
+    useStore.getState().advance();
+    expect(useStore.getState()).toMatchObject({ playerId: "b", playing: true });
+
+    useStore.setState({ view: "temporal", temporal: ["b", "a"] });
+    useStore.getState().play("b");
+    useStore.getState().advance();
+    expect(useStore.getState()).toMatchObject({ playerId: "a", playing: true });
+  });
+});
